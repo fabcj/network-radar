@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: 
+      context: ./network
+    # CRITICAL: Allows Docker to see your actual machine's network card
+    network_mode: "host"
+    # CRITICAL: Grants the container permission to sniff raw packets
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    restart: unless-stopped
+
+  frontend:
+    build: 
+      context: ./network-visualizer/
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./network-visualizer/.env
+    environment:
+      - VITE_WS_URL=ws://localhost:2020/ws
+    restart: unless-stopped
